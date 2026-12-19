@@ -1,5 +1,7 @@
 # Simple Mending Yourself
 
+Development and Workshop releases have moved to [RimWorldMods](https://github.com/CH4ACKO3/RimWorldMods/tree/main/mods/SimpleMendingYourself). The [Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3671535921) stays the same.
+
 A RimWorld 1.6 / 1.7 addon for [Simple Mending](https://steamcommunity.com/sharedfiles/filedetails/?id=3657705987) that lets pawns repair their own worn apparel and equipped weapons at a mending bench.
 
 ## How It Works
