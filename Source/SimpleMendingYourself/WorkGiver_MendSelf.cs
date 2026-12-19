@@ -74,8 +74,7 @@ namespace SimpleMendingYourself
             foreach (Thing item in CandidateItems(pawn, repairComp))
             {
                 foundCandidate = true;
-                if (!RepairUtilities.TryGetRepairCost(item, pawn, pawn.Map, out List<ThingCount> chosenItems)
-                    || chosenItems.Count == 0)
+                if (!TryFindMaterials(item, pawn, out List<ThingCount> chosenItems))
                 {
                     if (forced && firstFailItem == null) firstFailItem = item;
                     continue;
@@ -122,6 +121,32 @@ namespace SimpleMendingYourself
                 }
             }
             return false;
+        }
+
+        private static bool TryFindMaterials(Thing item, Pawn pawn, out List<ThingCount> chosen)
+        {
+            chosen = new List<ThingCount>();
+            var cost = RepairUtilities.CalculateRepairCost(item);
+            if (!cost.HasValue)
+                return false;
+
+            var (material, count) = cost.Value;
+            // The resource counter omits loose stacks outside stockpiles.
+            if (pawn.Map.resourceCounter.GetCount(material) < count)
+            {
+                int available = 0;
+                foreach (Thing stack in pawn.Map.listerThings.ThingsOfDef(material))
+                    if ((available += stack.stackCount) >= count)
+                        break;
+                if (available < count)
+                    return false;
+            }
+
+            var ingredient = new IngredientCount();
+            ingredient.filter.SetAllow(material, true);
+            ingredient.SetBaseCount(count);
+            return WorkGiver_DoBill.TryFindBestFixedIngredients(new List<IngredientCount> { ingredient }, pawn, pawn, chosen)
+                && chosen.Count > 0;
         }
 
         private IEnumerable<Thing> CandidateItems(Pawn pawn, CompRepairAssignment comp)
